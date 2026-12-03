@@ -22,7 +22,7 @@ project-level settings, which are what a deliver job will render at.
 
 ## Tools
 
-- `project_info` — name, timeline count, frame rate, resolution, and dirty state.
+- `project_info` — name, timeline count, current timeline, and available frame rate and resolution settings. It does not report dirty state.
 
 ## Constraints
 

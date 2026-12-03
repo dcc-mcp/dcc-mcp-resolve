@@ -47,9 +47,12 @@ Declared compatibility and host-free CI are not evidence of a real host run.
 
 ## Install
 
-```bash
-pip install dcc-mcp-resolve
-```
+Download the wheel from the [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-resolve/releases)
+and verify its SHA-256 against the published release digest before installation.
+For example, after downloading and verifying the 0.1.2 wheel in the current
+directory, run `python -m pip install ./dcc_mcp_resolve-0.1.2-py3-none-any.whl`.
+For a local source checkout, use `python -m pip install .`. The package was not
+available on PyPI at the time of this review.
 
 See [install.md](install.md) for the host-side setup for each transport.
 
@@ -76,8 +79,10 @@ dcc-mcp-resolve serve
 
 ### `in_process`
 
-The adapter runs *inside* Resolve as a script launched from
-`Workspace > Scripts`, where Resolve injects a `resolve` global.
+This path is intended to run *inside* Resolve as a script launched from
+`Workspace > Scripts`, where Resolve injects a `resolve` global. The current
+repository and release wheel do not provide that bootstrap script; a working
+in-process launch requires separate implementation and real-host validation.
 
 - A declared legacy path on free releases before 21.1 only.
 - Needs a human to launch the script from the menu.
@@ -98,12 +103,14 @@ dcc-mcp-resolve --version
 ```
 
 Agents reach the adapter through the shared gateway rather than importing the
-package:
+package. These examples use a current [DCC MCP CLI](https://github.com/dcc-mcp/dcc-mcp-cli)
+with the `dccmcp` command; older installations may provide only the
+`dcc-mcp-cli` compatibility entry point:
 
 ```bash
-dcc-mcp-cli search --query "list resolve timelines" --dcc-type resolve
-dcc-mcp-cli describe <tool-slug>
-dcc-mcp-cli call <tool-slug> --json '{}'
+dccmcp search --query "list resolve timelines" --dcc-type resolve
+# Follow the returned next_step before describing or calling a tool.
+dccmcp call <tool-slug> --json '{}'
 ```
 
 ## Bundled skills

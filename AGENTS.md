@@ -21,7 +21,7 @@ python -m twine check dist/*              # distribution metadata check
 
 Use the `dev` extra for the lint, build and distribution gates.
 
-- **Python:** `>=3.7`. The CI matrix covers 3.7–3.12, so keep syntax and
+- **Python:** `>=3.7`. The CI matrix tests 3.7, 3.9 and 3.12, so keep syntax and
   dependencies importable on 3.7 unless a job explicitly excludes it.
 - **Core pin:** `dcc-mcp-core>=0.20.40,<1.0.0`. Do not lower it without running
   `tests/test_doctor.py`: Core only serves `install_sop_report_schema_version()`
@@ -69,9 +69,10 @@ Two transports, selected by `DCC_MCP_RESOLVE_TRANSPORT`:
 - `external` (default) — standalone process connecting over the external
   scripting socket. **Must not receive `--pid`.** Requires
   `RESOLVE_SCRIPT_API` / `RESOLVE_SCRIPT_LIB`, and **Studio**.
-- `in_process` — runs inside Resolve as a script from `Workspace > Scripts`.
-  **Requires `--pid`.** A legacy free-edition path before 21.1 only; needs a human to
-  launch it and does not cover render/deliver or the colour page fully.
+- `in_process` — intended to run inside Resolve as a script from `Workspace > Scripts`.
+  **Requires `--pid`.** The repository does not provide the required bootstrap,
+  and this route needs real-host validation. Free-edition Python support is a
+  legacy path before 21.1; it does not cover render/deliver or the colour page fully.
 
 The server constructor enforces the pairing, so a mismatch fails loudly rather
 than half-binding the instance.
@@ -101,7 +102,7 @@ Agents reach this adapter through the shared gateway, not by importing the
 package:
 
 ```bash
-dcc-mcp-cli search --query "<task>" --dcc-type resolve
-dcc-mcp-cli describe <tool-slug>
-dcc-mcp-cli call <tool-slug> --json '{}'
+dccmcp search --query "<task>" --dcc-type resolve
+# Follow the returned next_step before describing or calling a tool.
+dccmcp call <tool-slug> --json '{}'
 ```

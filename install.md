@@ -1,11 +1,16 @@
 # Installing dcc-mcp-resolve
 
-Install the package first, then do the host-side setup for the transport you
-intend to use.
+Download the wheel from the [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-resolve/releases)
+and verify its SHA-256 against the published release digest before installation.
+The package was not available on PyPI at the time of this review. From a local
+source checkout, install with:
 
 ```bash
-pip install dcc-mcp-resolve
+python -m pip install .
 ```
+
+Alternatively, after downloading and verifying the 0.1.2 wheel in the current
+directory, run `python -m pip install ./dcc_mcp_resolve-0.1.2-py3-none-any.whl`.
 
 Check what the adapter can see at any time:
 
@@ -95,8 +100,10 @@ lifetime, and Resolve may restart independently.
 
 Use this on a supported Studio host, or the legacy free-edition path before
 21.1. Free 21.1+ does not support Python scripting. The
-adapter becomes a script launched from Resolve's own Scripts menu, where Resolve
-injects a `resolve` global.
+adapter is intended to run as a script launched from Resolve's own Scripts menu,
+where Resolve injects a `resolve` global. The current repository and release
+wheel do not provide the required bootstrap script. These prerequisites do not
+constitute a complete or validated in-process installation.
 
 ### 1. Install the adapter into Resolve's script environment
 
@@ -106,13 +113,7 @@ community practice clusters on 3.9–3.11. This package keeps
 `requires-python = ">=3.7"`, and the bridge is imported lazily so a
 version mismatch produces a clear `doctor` finding rather than an import crash.
 
-### 2. Add the adapter as a script
-
-1. Place the bootstrap script in a directory Resolve scans.
-2. Open `Workspace > Scripts` in Resolve.
-3. Launch the adapter script from that menu.
-
-### 3. Serve
+### 2. Host integration still required
 
 ```bash
 # Invoke within a supported Resolve Python script, not a separate terminal.
@@ -141,5 +142,5 @@ separate real-host validation; setting an environment variable is insufficient.
 pip uninstall dcc-mcp-resolve
 ```
 
-On the in-process transport, remove the script you added from Resolve's Scripts
+If you created your own in-process bootstrap, remove it from Resolve's Scripts
 directory. Keep any Python configuration that other Resolve scripts still use.
