@@ -29,7 +29,8 @@ root folder, so it also answers "what folders exist".
 
 - A real Resolve host must be running and reachable over the selected transport.
 - Folder lookup is by exact name and searches the tree depth-first; if names
-  repeat, the first match is used. `list_folder_clips` reports clips held
+  repeat, the first match is used. Omitting `folder` or passing an empty string
+  selects the root folder. `list_folder_clips` reports clips held
   *directly* in that folder, and an empty list means the
   folder holds no clips directly (it may still have subfolders).
 - Clip properties are reported as Resolve reports them; a property Resolve does
