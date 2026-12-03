@@ -19,7 +19,7 @@ host-free CI suite — see [Unverified in CI](#unverified-in-ci).
 | Host | DaVinci Resolve 21.1 (Blackmagic Design), Windows / macOS / Linux |
 | Supported lines | Resolve 18.x – 21.x |
 | Python | `>=3.7` (PIP-2519 red line) |
-| Core | `dcc-mcp-core>=0.20.40,<1.0.0` |
+| Core | `dcc-mcp-core>=0.22.2,<1.0.0` |
 
 ## Before you start: edition and Python requirements
 
