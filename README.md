@@ -49,23 +49,28 @@ Declared compatibility and host-free CI are not evidence of a real host run.
 
 Install the [DCC MCP CLI](https://github.com/dcc-mcp/dcc-mcp-cli) first. Its
 `dccmcp` command is the standard way to discover and enable the Resolve
-adapter; add the adapter package to the CLI's Python environment so the
-`resolve` entry point is available:
+adapter. Install this adapter into the Python environment that will run
+`dcc-mcp-resolve serve` so the `resolve` entry point is available there.
+The adapter was not published on PyPI at the time of this review; when a
+published release is installable, use:
 
 ```bash
 python -m pip install dcc-mcp-resolve
-dccmcp search --query "list resolve projects" --dcc-type resolve
 ```
 
-If your CLI installation exposes only the legacy `dcc-mcp-cli` command, use
-that command with the same arguments. The adapter was not published on PyPI at
-the time of this review; when no installable release is published, download
-the wheel from [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-resolve/releases),
-verify its SHA-256 against the published release digest, and install that
-verified wheel with `python -m pip install ./<wheel-file>`. From a source
-checkout, use `python -m pip install .`.
+Otherwise, download the wheel from
+[GitHub releases](https://github.com/dcc-mcp/dcc-mcp-resolve/releases), verify
+its SHA-256 against the published release digest, and install that verified
+wheel with `python -m pip install ./<wheel-file>`. From a source checkout, use
+`python -m pip install .`.
 
-See [install.md](install.md) for the host-side setup for each transport.
+See [install.md](install.md) for host setup and the `dcc-mcp-resolve serve`
+step. Start a configured adapter before running a CLI search. Then use
+`dccmcp` (or the legacy `dcc-mcp-cli` compatibility command) to reach it:
+
+```bash
+dccmcp search --query "list resolve projects" --dcc-type resolve
+```
 
 ## Transports
 
