@@ -19,7 +19,7 @@ host-free CI suite — see [Unverified in CI](#unverified-in-ci).
 | Host | DaVinci Resolve 21.1 (Blackmagic Design), Windows / macOS / Linux |
 | Supported lines | Resolve 18.x – 21.x |
 | Python | `>=3.7` (PIP-2519 red line) |
-| Core | `dcc-mcp-core>=0.20.40,<1.0.0` |
+| Core | `dcc-mcp-core>=0.22.2,<1.0.0` |
 
 ## Before you start: edition and Python requirements
 
@@ -47,14 +47,30 @@ Declared compatibility and host-free CI are not evidence of a real host run.
 
 ## Install
 
-Download the wheel from the [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-resolve/releases)
-and verify its SHA-256 against the published release digest before installation.
-For example, after downloading and verifying the 0.1.2 wheel in the current
-directory, run `python -m pip install ./dcc_mcp_resolve-0.1.2-py3-none-any.whl`.
-For a local source checkout, use `python -m pip install .`. The package was not
-available on PyPI at the time of this review.
+Install the [DCC MCP CLI](https://github.com/dcc-mcp/dcc-mcp-cli) first. Its
+`dccmcp` command is the standard way to discover and enable the Resolve
+adapter. Install this adapter into the Python environment that will run
+`dcc-mcp-resolve serve` so the `resolve` entry point is available there.
+The adapter was not published on PyPI at the time of this review; when a
+published release is installable, use:
 
-See [install.md](install.md) for the host-side setup for each transport.
+```bash
+python -m pip install dcc-mcp-resolve
+```
+
+Otherwise, download the wheel from
+[GitHub releases](https://github.com/dcc-mcp/dcc-mcp-resolve/releases), verify
+its SHA-256 against the published release digest, and install that verified
+wheel with `python -m pip install ./<wheel-file>`. From a source checkout, use
+`python -m pip install .`.
+
+See [install.md](install.md) for host setup and the `dcc-mcp-resolve serve`
+step. Start a configured adapter before running a CLI search. Then use
+`dccmcp` (or the legacy `dcc-mcp-cli` compatibility command) to reach it:
+
+```bash
+dccmcp search --query "list resolve projects" --dcc-type resolve
+```
 
 ## Transports
 
