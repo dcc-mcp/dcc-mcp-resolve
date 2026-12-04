@@ -1,16 +1,22 @@
 # Installing dcc-mcp-resolve
 
-Download the wheel from the [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-resolve/releases)
-and verify its SHA-256 against the published release digest before installation.
-The package was not available on PyPI at the time of this review. From a local
-source checkout, install with:
+Install the [DCC MCP CLI](https://github.com/dcc-mcp/dcc-mcp-cli) first, then
+install this adapter into the same Python environment so the `resolve` entry
+point is available. The CLI's `dccmcp` command is the standard way to discover
+and enable the adapter:
 
 ```bash
-python -m pip install .
+python -m pip install dcc-mcp-resolve
+dccmcp search --query "list resolve projects" --dcc-type resolve
 ```
 
-Alternatively, after downloading and verifying the 0.1.2 wheel in the current
-directory, run `python -m pip install ./dcc_mcp_resolve-0.1.2-py3-none-any.whl`.
+If your CLI installation exposes only the legacy `dcc-mcp-cli` command, use
+that command with the same arguments. The package was not available on PyPI at
+the time of this review. If no installable release is published, download the
+wheel from [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-resolve/releases),
+verify its SHA-256 against the published release digest, and install that
+verified wheel with `python -m pip install ./<wheel-file>`. From a local source
+checkout, use `python -m pip install .`.
 
 Check what the adapter can see at any time:
 
