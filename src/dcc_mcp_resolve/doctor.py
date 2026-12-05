@@ -15,7 +15,7 @@ problem that starting Resolve cannot fix.
 from . import __version__
 from .runtime import build_report_for, transport_fault_for, transport_support_for
 
-try:  # Core >= 0.20.40, which is this package's declared floor.
+try:  # Core >= 0.20.40.
     from dcc_mcp_core import install_sop_report_schema_version, validate_install_sop_report
 except ImportError:  # pragma: no cover - defensive; the floor guarantees it
     install_sop_report_schema_version = None

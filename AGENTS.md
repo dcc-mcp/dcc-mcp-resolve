@@ -23,7 +23,7 @@ Use the `dev` extra for the lint, build and distribution gates.
 
 - **Python:** `>=3.7`. The CI matrix tests 3.7, 3.9 and 3.12, so keep syntax and
   dependencies importable on 3.7 unless a job explicitly excludes it.
-- **Core pin:** `dcc-mcp-core>=0.20.40,<1.0.0`. Do not lower it without running
+- **Core pin:** `dcc-mcp-core>=0.22.2,<1.0.0`. Do not lower it without running
   `tests/test_doctor.py`: Core only serves `install_sop_report_schema_version()`
   and `validate_install_sop_report()` from 0.20.40 onward.
 
