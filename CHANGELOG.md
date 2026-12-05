@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.3](https://github.com/dcc-mcp/dcc-mcp-resolve/compare/v0.1.2...v0.1.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* require dcc-mcp-core 0.22.2 for the shared registry ([#8](https://github.com/dcc-mcp/dcc-mcp-resolve/issues/8)) ([0339a36](https://github.com/dcc-mcp/dcc-mcp-resolve/commit/0339a360ef9767d208953f39c81a17b43cad717d))
+
+
+### Documentation
+
+* clarify Resolve installation and skill contracts ([983ff12](https://github.com/dcc-mcp/dcc-mcp-resolve/commit/983ff128bbbd99d0452d540f59a7a41e8a84ff25))
+* clarify Resolve root folder selection ([8d10c8a](https://github.com/dcc-mcp/dcc-mcp-resolve/commit/8d10c8a4cac623cca3396b5d4e4d905bb7c60291))
+
 ## [0.1.2](https://github.com/dcc-mcp/dcc-mcp-resolve/compare/v0.1.1...v0.1.2) (2026-10-17)
 
 
