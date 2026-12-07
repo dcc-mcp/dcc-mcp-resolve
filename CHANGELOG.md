@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4](https://github.com/dcc-mcp/dcc-mcp-resolve/compare/v0.1.3...v0.1.4) (2026-12-07)
+
+
+### Documentation
+
+* clarify install order and adapter environment ([0ffaa62](https://github.com/dcc-mcp/dcc-mcp-resolve/commit/0ffaa6258f042079401d1d4597716f7e0ceae6bb))
+* make DCC MCP CLI the standard install path ([88fad45](https://github.com/dcc-mcp/dcc-mcp-resolve/commit/88fad45561671fa33f4d386787c3d93e735a3281))
+
 ## [0.1.3](https://github.com/dcc-mcp/dcc-mcp-resolve/compare/v0.1.2...v0.1.3) (2026-12-05)
 
 
