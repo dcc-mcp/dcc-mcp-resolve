@@ -60,3 +60,58 @@ tools:
           default: 1
       additionalProperties: false
     source_file: scripts/list_timeline_items.py
+
+  - name: probe_timeline_continuity
+    description: Probe a timeline for gaps, overlaps and offline media per track, with frame ranges and counts.
+    read_only: true
+    output_schema: {type: object}
+    execution: sync
+    affinity: any
+    input_schema:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Timeline name. Takes precedence over index when given.
+          minLength: 1
+        index:
+          type: integer
+          description: Zero-based timeline index, used when name is omitted. Defaults to 0.
+          minimum: 0
+      additionalProperties: false
+    source_file: scripts/probe_timeline_continuity.py
+
+  - name: inspect_clip_color
+    description: Inspect one clip's colour node graph (read-only); report CDL, node type and enabled fields as unavailable when the API cannot expose them.
+    read_only: true
+    output_schema: {type: object}
+    execution: sync
+    affinity: any
+    input_schema:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Timeline name. Takes precedence over index when given.
+          minLength: 1
+        index:
+          type: integer
+          description: Zero-based timeline index, used when name is omitted. Defaults to 0.
+          minimum: 0
+        track_type:
+          type: string
+          description: Which track kind to read.
+          enum: [video, audio, subtitle]
+          default: video
+        track_index:
+          type: integer
+          description: One-based index within the chosen track type.
+          minimum: 1
+          default: 1
+        item_index:
+          type: integer
+          description: Zero-based item index within the chosen track.
+          minimum: 0
+          default: 0
+      additionalProperties: false
+    source_file: scripts/inspect_clip_color.py
