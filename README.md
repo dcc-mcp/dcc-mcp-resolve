@@ -138,7 +138,7 @@ Every tool is typed and validated. All of them are read-only.
 | `resolve-session` | `session_info`, `list_projects` |
 | `resolve-project` | `project_info` |
 | `resolve-media-pool` | `list_media_pool`, `list_folder_clips` |
-| `resolve-timeline` | `list_timelines`, `timeline_info`, `list_timeline_items` |
+| `resolve-timeline` | `list_timelines`, `timeline_info`, `list_timeline_items`, `probe_timeline_continuity`, `inspect_clip_color` |
 | `resolve-gallery` | `list_gallery_albums`, `list_gallery_stills` |
 
 ### Relationship to Resolve's built-in MCP server

@@ -25,6 +25,8 @@ SCRIPTS = {
     "list_timelines": "resolve-timeline",
     "timeline_info": "resolve-timeline",
     "list_timeline_items": "resolve-timeline",
+    "probe_timeline_continuity": "resolve-timeline",
+    "inspect_clip_color": "resolve-timeline",
     "list_gallery_albums": "resolve-gallery",
     "list_gallery_stills": "resolve-gallery",
 }
@@ -39,12 +41,22 @@ MEDIA_POOL_ITEM = SimpleNamespace(
         "Type": "Video",
     }.get(key, ""),
 )
+NODE_GRAPH = SimpleNamespace(
+    GetNumNodes=lambda: 2,
+    GetNodeLabel=lambda index: "Node %s" % index,
+    GetNodeCacheMode=lambda index: -1,
+    GetLUT=lambda index: "",
+    GetToolsInNode=lambda index: [],
+)
 TIMELINE_ITEM = SimpleNamespace(
     GetName=lambda: "Shot 010",
     GetDuration=lambda: 240,
     GetStart=lambda: 86400,
     GetEnd=lambda: 86640,
     GetMediaPoolItem=lambda: MEDIA_POOL_ITEM,
+    GetSourceStartFrame=lambda: 0,
+    GetSourceEndFrame=lambda: 240,
+    GetNodeGraph=lambda: NODE_GRAPH,
 )
 STILL = SimpleNamespace(GetLabel=lambda: "Teal & Orange", GetFilePath=lambda: "/gallery/teal.png")
 
@@ -295,6 +307,106 @@ def test_list_timeline_items_rejects_an_unknown_track_type(wired, monkeypatch, c
 def test_list_timeline_items_rejects_an_invalid_track_index(wired, index, monkeypatch, capsys):
     result = _call("list_timeline_items", monkeypatch, capsys, track_index=index)
     assert result["error"] == "invalid_track_index"
+
+
+def _item(name, start, end, pool=True, source_start=0, source_end=None):
+    media = MEDIA_POOL_ITEM if pool else None
+    return SimpleNamespace(
+        GetName=lambda: name,
+        GetStart=lambda: start,
+        GetEnd=lambda: end,
+        GetDuration=lambda: end - start,
+        GetMediaPoolItem=lambda: media,
+        GetSourceStartFrame=lambda: source_start,
+        GetSourceEndFrame=lambda: end - start if source_end is None else source_end,
+    )
+
+
+def _timeline_with_items(items, track_counts=None):
+    counts = dict({"video": 1, "audio": 0, "subtitle": 0})
+    counts.update(track_counts or {})
+    return SimpleNamespace(
+        GetName=lambda: "QC Timeline",
+        GetStartFrame=lambda: 0,
+        GetEndFrame=lambda: 400,
+        GetStartTimecode=lambda: "00:00:00:00",
+        GetTrackCount=lambda kind: counts[kind],
+        GetItemListInTrack=lambda kind, index: list(items) if kind == "video" and index == 1 else [],
+    )
+
+
+def _wire_timeline(monkeypatch, tmp_path, timeline):
+    app = _app()
+    app.GetProjectManager().GetCurrentProject().GetTimelineByIndex = lambda index: timeline if index == 1 else None
+    _wire_external(monkeypatch, tmp_path, app)
+
+
+def test_probe_timeline_continuity_reports_a_clean_timeline(wired, monkeypatch, capsys):
+    result = _call("probe_timeline_continuity", monkeypatch, capsys)
+    assert result["success"] is True
+    assert result["context"]["conclusion"] == "no_gaps_no_overlaps"
+    assert result["context"]["totals"] == {
+        "track_count": 5,
+        "item_count": 1,
+        "gap_count": 0,
+        "overlap_count": 0,
+        "offline_count": 0,
+        "total_gap_frames": 0,
+        "total_overlap_frames": 0,
+    }
+    assert "no gaps" in result["message"].lower()
+
+
+def test_probe_timeline_continuity_detects_gaps_overlaps_and_offline(monkeypatch, capsys, tmp_path):
+    items = [
+        _item("A", 0, 100),
+        _item("B", 100, 200),
+        _item("C", 210, 350),  # 10-frame gap after B
+        _item("D", 320, 400, pool=False),  # 30-frame overlap with C, offline
+    ]
+    _wire_timeline(monkeypatch, tmp_path, _timeline_with_items(items))
+    result = _call("probe_timeline_continuity", monkeypatch, capsys)
+    totals = result["context"]["totals"]
+    assert totals["gap_count"] == 1
+    assert totals["overlap_count"] == 1
+    assert totals["offline_count"] == 1
+    video = next(track for track in result["context"]["tracks"] if track["track_type"] == "video")
+    assert video["gaps"] == [{"from": 200, "to": 210, "frames": 10}]
+    assert video["overlaps"][0]["frames"] == 30
+    assert video["offline_items"] == [{"name": "D", "start": 320, "end": 400}]
+    assert result["context"]["conclusion"] == "issues_found"
+    assert result["context"]["has_gaps"] is True
+    assert result["context"]["has_overlaps"] is True
+    assert result["context"]["has_offline_media"] is True
+
+
+def test_probe_timeline_continuity_reports_unknown_name(wired, monkeypatch, capsys):
+    result = _call("probe_timeline_continuity", monkeypatch, capsys, name="Missing")
+    assert result["success"] is False
+    assert result["error"] == "not_found"
+
+
+def test_inspect_clip_color_reads_node_graph_only(wired, monkeypatch, capsys):
+    result = _call("inspect_clip_color", monkeypatch, capsys)
+    assert result["success"] is True
+    graph = result["context"]["graph"]
+    assert graph["graph_available"] is True
+    assert graph["node_count"] == 2
+    assert graph["nodes"][0]["label"] == "Node 1"
+    assert result["context"]["cdl"] is None
+    assert set(result["context"]["unavailable"]) == {"cdl", "node_type", "node_enabled"}
+
+
+def test_inspect_clip_color_reports_a_bad_track(wired, monkeypatch, capsys):
+    result = _call("inspect_clip_color", monkeypatch, capsys, track_type="subtitle", track_index=1)
+    assert result["success"] is False
+    assert result["error"] == "out_of_range"
+
+
+def test_inspect_clip_color_rejects_invalid_item_index(wired, monkeypatch, capsys):
+    result = _call("inspect_clip_color", monkeypatch, capsys, item_index=-1)
+    assert result["success"] is False
+    assert result["error"] == "invalid_index"
 
 
 def test_list_gallery_albums_reports_still_counts(wired, monkeypatch, capsys):
